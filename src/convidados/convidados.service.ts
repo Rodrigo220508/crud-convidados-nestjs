@@ -1,61 +1,77 @@
+
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { CreateConvidadoDto } from './dto/create-convidado.dto.js';
-import { UpdateConvidadoDto } from './dto/update-convidado.dto.js';
+
+import type {
+  CriarConvidadoDto,
+  AtualizarConvidadoDto,
+} from './convidado.schema.js';
+
+export interface Convidado {
+  id: number;
+  nome: string;
+  idade: number;
+  email: string;
+  telefone?: string;
+}
 
 @Injectable()
 export class ConvidadosService {
-  private convidados: {
-    id: number;
-    nome: string;
-    idade: number;
-    email?: string;
-  }[] = [
-    { id: 1, nome: 'Ana', idade: 28, email: 'ana@email.com' },
-    { id: 2, nome: 'Bruno', idade: 17, email: 'bruno@email' },
-  ];
+  private convidados: Convidado[] = [];
+  private proximoId = 1;
 
-  findAll() {
+  listarTodos(nome?: string): Convidado[] {
+    if (nome) {
+      return this.convidados.filter((c) =>
+        c.nome.toLowerCase().includes(nome.toLowerCase()),
+      );
+    }
+
     return this.convidados;
   }
 
-  findOne(id: number) {
-    const convidado = this.convidados.find((item) => item.id === id);
+  buscarPorId(id: number): Convidado {
+    const convidado = this.convidados.find((c) => c.id === id);
 
     if (!convidado) {
-      throw new NotFoundException(`Convidado ${id} não encontrado`);
+      throw new NotFoundException('Convidado não encontrado');
     }
 
     return convidado;
   }
 
-  replace(id: number, dados: { nome: string; idade: number; email?: string }) {
-    const atual = this.findOne(id);
-    const i = this.convidados.indexOf(atual);
-
-    this.convidados[i] = { id, ...dados };
-
-    return this.convidados[i];
-  }
-
-  update(id: number, dados: UpdateConvidadoDto) {
-    const atual = this.findOne(id);
-
-    return Object.assign(atual, dados);
-  }
-
-  create(dados: CreateConvidadoDto) {
-    const novo = {
-      id: this.convidados.length + 1,
+  criar(dados: CriarConvidadoDto): Convidado {
+    const novoConvidado: Convidado = {
+      id: this.proximoId++,
       ...dados,
     };
 
-    this.convidados.push(novo);
+    this.convidados.push(novoConvidado);
 
-    return novo;
+    return novoConvidado;
   }
-  remove(id: number) {
-    this.findOne(id);
 
-    this.convidados = this.convidados.filter((item) => item.id !== id);
+  atualizar(id: number, dados: CriarConvidadoDto): Convidado {
+    const convidado = this.buscarPorId(id);
+
+    Object.assign(convidado, dados);
+
+    return convidado;
+  }
+
+  atualizarParcialmente(
+    id: number,
+    dados: AtualizarConvidadoDto,
+  ): Convidado {
+    const convidado = this.buscarPorId(id);
+
+    Object.assign(convidado, dados);
+
+    return convidado;
+  }
+
+  remover(id: number): void {
+    this.buscarPorId(id);
+
+    this.convidados = this.convidados.filter((c) => c.id !== id);
   }
 }
