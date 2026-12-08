@@ -1,0 +1,16 @@
+{
+  "name": "mongo-aula18",
+  "version": "1.0.0",
+  "description": "",
+  "main": "listar.js",
+  "type": "module",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "mongodb": "^7.10.0"
+  }
+}
